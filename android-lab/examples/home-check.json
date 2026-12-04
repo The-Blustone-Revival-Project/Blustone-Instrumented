@@ -1,0 +1,5 @@
+[
+  {"op":"key","key":"home"},
+  {"op":"wait","ms":300},
+  {"op":"capture","label":"home"}
+]

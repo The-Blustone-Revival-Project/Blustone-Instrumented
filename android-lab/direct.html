@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Android direct AVC</title>
+<style>body{margin:0;background:#151515;color:#eee;font:14px system-ui;display:flex;flex-direction:column;height:100vh}main{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}canvas{max-width:100%;max-height:100%;object-fit:contain}pre{margin:8px;white-space:pre-wrap}</style>
+<main><canvas id="screen" role="img" aria-label="Direct Android H.264 video"></canvas></main><pre id="stats">Connecting directly to Android H.264…</pre>
+<script>
+const canvas=document.querySelector('canvas'),stats=document.querySelector('#stats'),ctx=canvas.getContext('2d');
+const CONFIG=1n<<63n,KEY=1n<<62n,MASK=KEY-1n;
+let count=0,dropped=0,error='',name='',times=[];
+function codec(data){for(let i=0;i+7<data.length;i++){const n=data[i]===0&&data[i+1]===0?(data[i+2]===1?i+3:(data[i+2]===0&&data[i+3]===1?i+4:-1)):-1;if(n>=0&&(data[n]&31)===7)return 'avc1.'+[data[n+1],data[n+2],data[n+3]].map(x=>x.toString(16).padStart(2,'0')).join('')}throw Error('Missing AVC configuration')}
+setInterval(()=>{const now=performance.now();times=times.filter(t=>now-t<5000);stats.textContent=JSON.stringify({codec:name,webCodecs:typeof window.VideoDecoder,frames:count,fps:times.length>1?Math.round(1000*(times.length-1)/(times.at(-1)-times[0])):0,dropped,error},null,2)},500);
+async function run(){while(true){let reader,decoder;try{
+ if(!window.VideoDecoder)throw Error('WebCodecs unavailable');
+ const response=await fetch('/video');if(!response.ok)throw Error('Android video not ready');reader=response.body.getReader();
+ let buffer=new Uint8Array(),header=false,config,configured=false,needKey=true;
+ decoder=new VideoDecoder({output:frame=>{if(canvas.width!==frame.displayWidth||canvas.height!==frame.displayHeight){canvas.width=frame.displayWidth;canvas.height=frame.displayHeight}ctx.drawImage(frame,0,0);frame.close();count++;times.push(performance.now());error=''},error:e=>error=e.message});
+ while(true){const part=await reader.read();if(part.done)break;const joined=new Uint8Array(buffer.length+part.value.length);joined.set(buffer);joined.set(part.value,buffer.length);buffer=joined;
+ if(!header){if(buffer.length<12)continue;buffer=buffer.slice(12);header=true}
+ while(buffer.length>=12){const view=new DataView(buffer.buffer,buffer.byteOffset,buffer.byteLength),flags=view.getBigUint64(0),size=view.getUint32(8);if(size>8388608)throw Error('Invalid video packet');if(buffer.length<12+size)break;let data=buffer.slice(12,12+size);buffer=buffer.slice(12+size);
+ if(flags&CONFIG){config=data;name=codec(config);decoder.configure({codec:name,optimizeForLatency:true,hardwareAcceleration:'prefer-hardware'});configured=true;needKey=true;continue}
+ if(!configured)continue;if(decoder.decodeQueueSize>4){dropped+=decoder.decodeQueueSize;throw Error('Decoder behind live edge; reconnecting')}
+ const key=!!(flags&KEY);if(needKey&&!key)continue;if(key){const joined=new Uint8Array(config.length+data.length);joined.set(config);joined.set(data,config.length);data=joined;needKey=false}
+ decoder.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:Number(flags&MASK),data}));
+ }
+ }
+ }catch(e){error=e.message}finally{if(reader)await reader.cancel().catch(()=>{});if(decoder&&decoder.state!=='closed')decoder.close()}await new Promise(resolve=>setTimeout(resolve,500))}}
+run();
+</script></html>

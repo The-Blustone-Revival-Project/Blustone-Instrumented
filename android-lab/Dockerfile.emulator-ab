@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1
+# Reversible SDK-only comparison; the original SDK remains in the parent image.
+FROM blustone-android:nvenc-candidate
+USER root
+ARG SDK_SHA256
+COPY --from=emulator_sdk emulator.zip /tmp/emulator-sdk.zip
+RUN test -n "$SDK_SHA256" && echo "$SDK_SHA256  /tmp/emulator-sdk.zip" | sha256sum -c - \
+    && mv /opt/android/emulator /opt/android/emulator-37.2.12 \
+    && unzip -q /tmp/emulator-sdk.zip -d /opt/android \
+    && grep -q 'Pkg.Revision=36.5.11' /opt/android/emulator/source.properties \
+    && sync
+USER 1300:1301

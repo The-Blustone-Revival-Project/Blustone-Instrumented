@@ -1,3 +1,74 @@
+## Saved Android testing accounts (2026-11-18)
+
+Linux viewer bottom-bar Accounts adds named local guest creation, per-profile
+native state swap/reload and sign-out. AI tools android_accounts,
+android_account_create, android_account_switch, android_account_logout; CLI
+account commands support --wait. Finish battles/sequences and release pointers.
+Private immutable SHA256 archives + atomic registry/transition rollback persist
+in blustone-linux-macros:/lab-data/accounts; do not prune. Only native cloud,
+USER.db and ETC.db are replayed; SDK/WebView caches are backed up but cold-created
+to avoid an observed pre-login Ads initialization stall. Native stored SNS IDs
+must be {id:string} objects, unlike the Server wire strings. Registration uses
+normal live Server endpoints; replica remains sole state writer. Bridge reads
+lab save RO as container0/rootless, cap-drop ALL. No original-account grants.
+Details Instrumented android-lab/CONTROL.md and LINUX.md. Existing lab guest
+1000004 Development stays level100/50 stages; fresh managed guests start level1/
+0 stages. First native resource catalogue initialization can prompt/download
+from the local replica. Main source save and recovered original3 accounts/games
+verified unchanged. Private evidence local/account-switcher-20261118.
+
+## Verified Windows checkout cleanup (2026-11-18)
+
+User explicitly authorized removal after migration. Removed ONLY the three old
+Windows Blustone checkouts under Users/shaha/Documents/GitHub, after per-file
+SHA256 verification of shared keepers and a second source check before unlink.
+41,495files / 14,073,474,241logicalbytes removed; Windows free space increased
+by14,166,564,864bytes (~14.17GB). Preserved154 additional differing/Windows-only
+versions under Server local/migration-20261118/windows-retired, plus existing
+windows-conflicts/windows-git and Git bundles. No unique bytes discarded.
+Detailed plan, deletion ledger and result: local/migration-20261118/windows-cleanup/.
+The Windows source checkout paths are NOW ABSENT; use /mnt/Shared/Code repos.
+Shared repositories, saves, resources and Android named volumes were retained.
+Live lab readiness/video connection rechecked; no restart or game input.
+Other Windows projects and OS files were untouched.
+
+## Linux recovery and Android testing platform (2026-11-18)
+
+Copied33,071 missing Windows project files (13,730,753,375bytes), exclusively,
+SHA256 verified; all missing files in the three checkouts recovered. Six prior
+conflicts retained separately, no overwrite. Windows Git metadata and extra
+refs preserved. Inventory/evidence: Server local/migration-20261118/REPORT.txt.
+All968resources hashverified, Server build+262testprograms PASS; DataDump8
+validateddatasets/3941provenanceclaims. Android87Pythontests(6skips)+Node
+viewer/pointer/codec/preset tests and disposable compiled preset+restore PASS.
+
+User authorized isolated Android emulator/browser setup, freshguest and instant
+DEVELOPMENT shortcuts; fully authorized browser interaction on this lab. Original
+recovered Server var/state.json remains SHA d8c7c860...905e41f7c95d; ALL3original
+account/game records remain exact in the isolated copy. New guest alone receives
+authored debug progression, wallet/fuel and level boosts; not earned progress.
+Do not apply these grants to recovered/other accounts or public runtime.
+
+RootlessPodman live lab: viewer http://127.0.0.1:18181/, replica18180; River's
+18080..18082 preserved. Instrumented/android-lab/linux.py manages it; read
+android-lab/LINUX.md. Named blustone-linux-* volumes persist; do not prune.
+280resources/stamp1634696, current-later-episodes-skills, tutorials skipped.
+Released +15APK exact, no rebuild. Existing hash-guarded FAST guest graphics
+preset cold-restart verified; backups private. SurfaceFlinger identifies Mesa
+Intel Arc(MTL), renderD128. RTX4060 present/renderD129 but not selected. Mesa
+EGL/GLES backend replaces CPU fallback; original libraries/SDK retained. Rejected
+desktop-EGL adapter trial is private/inactive. Direct VP8 browser decoding avoids
+this WebView's unsupported H264 configuration. Native logging helper supports
+Podman; fast telemetry off/native level2 verified. No host desktop control,
+phone/BlueStacks, collector, release or publication action.
+
+Village45samples: native59.6..60.0fps/median60; delivered59.09fps. Browser decoded
+58.32fps/102.84seconds/0new drops, full720x1280. Virtual display60Hz. NOT120fps
+or all-scene qualification. ShortnativeSnowfieldFirstExpedition replay WIN/3stars,
+2manualattackCONTACTS, viewer56..58fps observed; returnedVillage/noactivebattle.
+This is NOTsustainedcombatFPSqualification. Global revival/native gameplay
+completeness remains pending; separate isolated development/testing platform.
+
 ## Nine later material skill graphs (2026-10-23)
 
 Goal ACTIVE. Previous turn made progress inc24e9c9(E11..18 original280batch).

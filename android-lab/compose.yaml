@@ -1,0 +1,103 @@
+name: blustone-android-lab
+services:
+  android:
+    image: ${ANDROID_IMAGE:-blustone-android:nvenc-candidate}
+    entrypoint: [sh, /lab/run-runtime.sh]
+    init: true
+    stop_grace_period: 25s
+    devices:
+      - /dev/kvm:/dev/kvm
+      - /dev/dxg:/dev/dxg
+    group_add: ["0"]
+    environment:
+      EMULATOR_DEVICE: Samsung Galaxy S10
+      EMULATOR_HEADLESS: "false"
+      WEB_VNC: "false"
+      EMULATOR_CONFIG_PATH: /lab/avd-extra.ini
+      LAB_GL_TRANSPORT: pipe
+      LAB_VSYNC_RATE: "120"
+      vblank_mode: "0"
+      EMULATOR_ADDITIONAL_ARGS: -no-snapshot -audio pa -grpc 8554 -grpc-use-token -no-boot-anim -gpu host -feature -Vulkan,AsyncComposeSupport -vsync-rate 120 -skin 720x1280 -memory 3072 -cores 6
+      GALLIUM_DRIVER: d3d12
+      MESA_D3D12_DEFAULT_ADAPTER_NAME: NVIDIA
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib
+    ports:
+      - "127.0.0.1:18080:8080"
+      - "127.0.0.1:18081:8081"
+    volumes:
+      - runtime-data:/lab-runtime
+      - android-data:/home/androidusr
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+      - ./bridge.py:/lab/bridge.py:ro
+      - ./control_socket.py:/lab/control_socket.py:ro
+      - ./viewer.html:/lab/viewer.html:ro
+      - ./viewer.js:/lab/viewer.js:ro
+      - ./stream.js:/lab/stream.js:ro
+      - ./video.py:/lab/video.py:ro
+      - ./macros.py:/lab/macros.py:ro
+      - ./direct.html:/lab/direct.html:ro
+      - ./verify_kvm.py:/lab/verify_kvm.py:ro
+      - ./run-runtime.sh:/lab/run-runtime.sh:ro
+      - ./wait_display.py:/lab/wait_display.py:ro
+      - ./prepare-runtime.py:/lab/prepare-runtime.py:ro
+      - ./configure-avd.py:/lab/configure-avd.py:ro
+      - ./avd-extra.ini:/lab/avd-extra.ini:ro
+      - ../local/legacy-analysis/instrumented-apk/BLUSTONE-Instrumented.apk:/lab/Blustone.apk:ro
+    ipc: shareable
+    shm_size: 1gb
+    mem_limit: 8g
+    cpus: 8
+  server:
+    image: blustone-server:android-lab-20261027
+    network_mode: service:android
+    depends_on: [android]
+    command: [node, /lab/start-server.mjs]
+    environment:
+      LAB_RESPONSE_SPACING_MS: "40"
+    volumes:
+      - ../../Blustone-Server/resources/runtime:/app/resources/runtime:ro
+      - server-data:/app/var
+      - ./start-server.mjs:/lab/start-server.mjs:ro
+    mem_limit: 1g
+  bridge:
+    ipc: service:android
+    devices:
+      - /dev/dxg:/dev/dxg
+    image: ${ANDROID_IMAGE:-blustone-android:nvenc-candidate}
+    network_mode: service:android
+    depends_on: [android]
+    entrypoint: [python3, -u, /lab/bridge.py]
+    environment:
+      ANDROID_SERIAL: emulator-5554
+      MACRO_DIR: /lab-data
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib
+      LAB_WIDTH: "720"
+      LAB_HEIGHT: "1280"
+      LAB_DENSITY: "320"
+      LAB_VIDEO_BACKEND: nvenc
+      LAB_CAPTURE_BACKEND: shared-video
+      LAB_VIDEO_MAX_SIZE: "1280"
+      LAB_RESOURCE_STAMP: "1634687"
+      LAB_RESOURCE_PACKAGES: "140"
+    volumes:
+      - ./bridge.py:/lab/bridge.py:ro
+      - ./control_socket.py:/lab/control_socket.py:ro
+      - ./viewer.html:/lab/viewer.html:ro
+      - ./viewer.js:/lab/viewer.js:ro
+      - ./stream.js:/lab/stream.js:ro
+      - ./video.py:/lab/video.py:ro
+      - ./macros.py:/lab/macros.py:ro
+      - ./direct.html:/lab/direct.html:ro
+      - macro-data:/lab-data
+      - runtime-data:/lab-runtime:ro
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+      - ./nvenc.py:/lab/nvenc.py:ro
+      - ./graphics_mode.py:/lab/graphics_mode.py:ro
+      - ./native_logging.py:/lab/native_logging.py:ro
+    mem_limit: 512m
+volumes:
+  android-data:
+  server-data:
+  macro-data:
+  runtime-data:

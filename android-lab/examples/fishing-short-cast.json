@@ -1,0 +1,44 @@
+[
+  {
+    "op": "tap",
+    "x": 360,
+    "y": 1218,
+    "check": [
+      {"x": 100, "y": 1200, "rgb": [241, 56, 90], "tolerance": 15},
+      {"x": 100, "y": 182, "rgb": [253, 253, 254], "tolerance": 15},
+      {"x": 12, "y": 95, "rgb": [86, 163, 214], "tolerance": 15}
+    ]
+  },
+  {"op": "wait", "ms": 125},
+  {
+    "op": "wait_for",
+    "timeout_ms": 2000,
+    "poll_ms": 100,
+    "check": [{"x": 28, "y": 1200, "rgb": [241, 56, 90], "tolerance": 15}]
+  },
+  {"op": "tap", "x": 360, "y": 1218},
+  {
+    "op": "wait_for",
+    "timeout_ms": 7500,
+    "poll_ms": 125,
+    "check": [
+      {"x": 100, "y": 790, "rgb": [241, 56, 90], "tolerance": 15}
+    ]
+  },
+  {
+    "op": "wait_for",
+    "timeout_ms": 10000,
+    "poll_ms": 100,
+    "check": [
+      {"x": 100, "y": 790, "rgb": [241, 56, 90], "tolerance": 15},
+      {"x": 367, "y": 425, "rgb": [120, 167, 208], "tolerance": 19},
+      {"x": 370, "y": 460, "rgb": [122, 168, 209], "tolerance": 19}
+    ]
+  },
+  {"op": "tap", "x": 360, "y": 790},
+  {"op": "wait", "ms": 650},
+  {"op": "capture", "label": "after-pull"},
+  {"op": "tap", "x": 360, "y": 799, "repeat": 22, "interval_ms": 125},
+  {"op": "wait", "ms": 1800},
+  {"op": "capture", "label": "result"}
+]

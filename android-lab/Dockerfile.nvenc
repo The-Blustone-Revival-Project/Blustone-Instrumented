@@ -1,0 +1,7 @@
+FROM blustone-android:stream-candidate
+USER root
+RUN python3 -m pip install --break-system-packages --no-cache-dir grpcio==1.85.0 grpcio-tools==1.85.0 av==19.0.2 && sync && python3 -c "import av, grpc; assert av.CodecContext; assert grpc.__version__"
+RUN mkdir -p /opt/lab/grpc /lab-runtime && chown 1300:1301 /lab-runtime && python3 -m grpc_tools.protoc -I/opt/android/emulator/lib --python_out=/opt/lab/grpc --grpc_python_out=/opt/lab/grpc /opt/android/emulator/lib/emulator_controller.proto
+COPY NativeLogLevel.java /opt/lab/NativeLogLevel.java
+RUN javac --add-modules jdk.jdi -d /opt/lab /opt/lab/NativeLogLevel.java && sync
+USER 1300:1301
