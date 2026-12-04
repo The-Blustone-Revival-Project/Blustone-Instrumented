@@ -35,8 +35,8 @@ D8 = ROOT / "local" / "toolchains" / "android-sdk" / "build-tools" / "37.0.0" / 
 SOURCES = ROOT / "src"
 STUBS = ROOT / "stubs"
 EXTRA_ASSETS = ROOT / "assets"
+EPISODE_UI_SEED = Path("instrumented-seed-episode-ui-delta-v1/UI_XML_RO.db")
 OUTPUT_DIR = ROOT / "local" / "build" / "instrumented-apk"
-BUILD_DIR = OUTPUT_DIR / "build"
 KEYSTORE = Path(os.environ.get("BLUSTONE_SIGNING_KEY", str(ROOT / "local" / "private" / "blustone-instrumented.jks")))
 KEY_ALIAS = "blustone-instrumented"
 KEY_PASSWORD = "blustone-instrumented"
@@ -55,7 +55,8 @@ def require(paths: list[Path]) -> None:
         raise FileNotFoundError("Missing build inputs:\n" + "\n".join(missing))
 
 
-def assemble_apk(rebuilt: Path, telemetry_dex: Path, unsigned: Path) -> None:
+def assemble_apk(rebuilt: Path, telemetry_dex: Path, unsigned: Path,
+                 native_core: Path = NATIVE_CORE_OVERRIDE, podium_seed: Path | None = None) -> None:
     with ZipFile(BASE_APK, "r") as original, ZipFile(rebuilt, "r") as rebuilt_zip, ZipFile(unsigned, "w") as output:
         replacement_manifest = rebuilt_zip.read("AndroidManifest.xml")
         replacement_game_dex = rebuilt_zip.read("classes.dex")
@@ -68,11 +69,11 @@ def assemble_apk(rebuilt: Path, telemetry_dex: Path, unsigned: Path) -> None:
                 output.writestr(entry, replacement_game_dex)
             elif entry.filename in {"classes2.dex", "lib/armeabi-v7a/libblustone_trace.so"}:
                 continue
-            elif entry.filename == "lib/armeabi-v7a/libnative_core.so" and NATIVE_CORE_OVERRIDE.exists():
+            elif entry.filename == "lib/armeabi-v7a/libnative_core.so" and native_core.exists():
                 # Instrumented-only fallback for the BlueStacks UI_MA_L1 video
                 # animation crash. The original APK and native library remain
                 # unchanged; the override is a separately generated copy.
-                output.writestr(entry, NATIVE_CORE_OVERRIDE.read_bytes())
+                output.writestr(entry, native_core.read_bytes())
             else:
                 output.writestr(entry, original.read(entry.filename))
         classes2 = ZipInfo("classes2.dex")
@@ -82,10 +83,15 @@ def assemble_apk(rebuilt: Path, telemetry_dex: Path, unsigned: Path) -> None:
         trace.compress_type = ZIP_DEFLATED
         output.writestr(trace, TRACE_SO.read_bytes())
         if EXTRA_ASSETS.exists():
-            for asset in sorted(EXTRA_ASSETS.rglob("*")):
+            assets = [(asset, asset.relative_to(EXTRA_ASSETS)) for asset in sorted(EXTRA_ASSETS.rglob("*"))
+                      if podium_seed is None or EPISODE_UI_SEED not in asset.relative_to(EXTRA_ASSETS).parents]
+            if podium_seed is not None:
+                assets.extend((asset, EPISODE_UI_SEED / asset.relative_to(podium_seed))
+                              for asset in sorted(podium_seed.rglob("*")))
+            for asset, relative in assets:
                 if not asset.is_file():
                     continue
-                archive_name = "assets/" + asset.relative_to(EXTRA_ASSETS).as_posix()
+                archive_name = "assets/" + relative.as_posix()
                 if archive_name in output.namelist():
                     raise RuntimeError(f"Diagnostic asset collides with APK entry: {archive_name}")
                 extra = ZipInfo(archive_name)
@@ -134,12 +140,27 @@ def main() -> int:
             '--keep-asserts.'
         ),
     )
+    parser.add_argument("--search-defeat-motion", action="store_true",
+        help="Build a separate lab APK with the tested +15 Search defeat motion fix.")
+    parser.add_argument("--arena-podium-visibility", action="store_true",
+        help="Build a separate lab APK that hides unused Previous Ranking podium cards (requires plyvel).")
     args = parser.parse_args()
+    if args.arena_podium_visibility and args.install:
+        parser.error("Install the podium lab APK separately on an isolated emulator")
+
+    output_dir = OUTPUT_DIR
+    if args.search_defeat_motion:
+        output_dir /= "search-defeat-motion"
+    if args.arena_podium_visibility:
+        output_dir /= "arena-podium-visibility"
+    build_dir = output_dir / "build"
 
     # The native library is produced by the patcher, not by this script. Run it
     # here so the build flags below produce a coherent library instead of
     # silently reusing whatever was left over from a previous build.
     native_source = ROOT / 'local' / 'legacy-analysis' / 'extracted' / 'lib' / 'armeabi-v7a' / 'libnative_core.so'
+    if args.search_defeat_motion:
+        require([native_source])
     if args.assert_arg_trace:
         # The tracer stub is assembled separately so the patcher stays a pure byte
         # editor; the blob builder is what enforces "no imports, no relocations".
@@ -175,14 +196,20 @@ def main() -> int:
         run(verify)
 
     require([BASE_APK, TRACE_SO, APKTOOL, AAPT2, ZIPALIGN, APKSIGNER, ANDROID_JAR, JAVAC, JAVA, D8])
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    if BUILD_DIR.exists():
-        shutil.rmtree(BUILD_DIR)
-    BUILD_DIR.mkdir(parents=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if build_dir.exists():
+        shutil.rmtree(build_dir)
+    build_dir.mkdir(parents=True)
 
-    stub_classes = BUILD_DIR / "stub-classes"
-    app_classes = BUILD_DIR / "app-classes"
-    dex_dir = BUILD_DIR / "telemetry-dex"
+    native_core = NATIVE_CORE_OVERRIDE
+    if args.search_defeat_motion:
+        native_core = build_dir / "libnative_core-search-defeat-motion.so"
+        run([sys.executable, str(ROOT / "tools" / "patch-search-defeat-motion.py"),
+             str(NATIVE_CORE_OVERRIDE), str(native_core)])
+
+    stub_classes = build_dir / "stub-classes"
+    app_classes = build_dir / "app-classes"
+    dex_dir = build_dir / "telemetry-dex"
     for directory in (stub_classes, app_classes, dex_dir):
         directory.mkdir(parents=True)
 
@@ -193,7 +220,7 @@ def main() -> int:
     # Generated, not checked in: the APK's own resources are not part of this
     # build, so aapt is unavailable as a BuildConfig generator. Writing the
     # class directly keeps the switch explicit and reviewable in the build log.
-    build_config = BUILD_DIR / "generated" / "com" / "vshower" / "instrumented"
+    build_config = build_dir / "generated" / "com" / "vshower" / "instrumented"
     build_config.mkdir(parents=True, exist_ok=True)
     (build_config / "BuildConfig.java").write_text(
         "package com.vshower.instrumented;\n"
@@ -218,13 +245,18 @@ def main() -> int:
     if not telemetry_dex.exists():
         raise FileNotFoundError(telemetry_dex)
 
-    rebuilt = BUILD_DIR / "apktool-rebuilt.apk"
+    rebuilt = build_dir / "apktool-rebuilt.apk"
     run([str(JAVA), "-jar", str(APKTOOL), "b", "-f", "--aapt", str(AAPT2), "-o", str(rebuilt), str(DEBUG_SMALI)])
 
-    unsigned = BUILD_DIR / "BLUSTONE-Instrumented-unsigned.apk"
-    assemble_apk(rebuilt, telemetry_dex, unsigned)
+    unsigned = build_dir / "BLUSTONE-Instrumented-unsigned.apk"
+    podium_seed = None
+    if args.arena_podium_visibility:
+        podium_seed = build_dir / "podium-ui-seed"
+        run([sys.executable, str(ROOT / "tools" / "build-arena-podium-ui-delta.py"),
+             "--source", str(EXTRA_ASSETS / EPISODE_UI_SEED), "--dest", str(podium_seed)])
+    assemble_apk(rebuilt, telemetry_dex, unsigned, native_core, podium_seed)
 
-    aligned = OUTPUT_DIR / "BLUSTONE-Instrumented-aligned.apk"
+    aligned = output_dir / "BLUSTONE-Instrumented-aligned.apk"
     run([str(ZIPALIGN), "-f", "-p", "4", str(unsigned), str(aligned)])
 
     if not KEYSTORE.exists():
@@ -236,7 +268,7 @@ def main() -> int:
             "-validity", "10000", "-dname", "CN=BLUSTONE - Instrumented, O=Local Research",
         ])
 
-    output_apk = OUTPUT_DIR / "BLUSTONE-Instrumented.apk"
+    output_apk = output_dir / "BLUSTONE-Instrumented.apk"
     run([
         str(APKSIGNER), "sign", "--ks", str(KEYSTORE),
         "--ks-key-alias", KEY_ALIAS, "--ks-pass", f"pass:{KEY_PASSWORD}",
@@ -259,6 +291,8 @@ def main() -> int:
         "native_search_observer": "version28010 read-only Partner group counts/availability, scene input and scene-owned guide/focus flags; exact vptrs, bounded begin/end reads and internal pointer/header rereads; not a top-modal or callback-execution proof",
         "episode_resource_observer": "13 fixed public JET filenames, original size/SHA256 pins, 16KiB streaming hashes after two metadata samples; hashes cached by size/mtime and labeled; no contents/account reads or writes",
         "interrupted_gym_resume": args.resume_interrupted_gym,
+        "search_defeat_motion": args.search_defeat_motion,
+        "arena_podium_visibility": args.arena_podium_visibility,
         "search_partner_callback_guard": "scoped current-scene and parent/SET_CK guards; invalid callbacks return/clean up before helper or tutorial writes",
         "fresh_empty_partner_guide": "defer before allocation only for exact Partner class, no existing guide owner/control, bounded valid virtual group and no available row; no guide flags, usage, rewards, scene jumps or existing-modal cleanup",
         "leveldb_current_packaging": "CURRENT filenames validated against existing manifests and packaged with exactly one LF; Windows CRLF is rejected/normalized without opening seed databases",
@@ -282,7 +316,7 @@ def main() -> int:
             "LevelDB lines are not evicted from the bounded collector ring"
         ),
     }
-    (OUTPUT_DIR / "BUILD-METADATA.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    (output_dir / "BUILD-METADATA.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(f"Built {output_apk}")
 
     if args.install:
