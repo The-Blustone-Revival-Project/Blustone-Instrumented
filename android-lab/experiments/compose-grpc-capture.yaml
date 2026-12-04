@@ -1,0 +1,5 @@
+# Isolate legacy shared-video memory growth; keep SDK, renderer and resolution fixed.
+services:
+  bridge:
+    environment:
+      LAB_CAPTURE_BACKEND: grpc

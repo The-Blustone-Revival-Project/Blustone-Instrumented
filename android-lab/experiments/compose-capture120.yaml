@@ -1,0 +1,5 @@
+# Faster capture polling only. Encoder still drops identical pixel frames.
+services:
+  bridge:
+    environment:
+      LAB_SHARED_CAPTURE_FPS: "120"

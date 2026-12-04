@@ -1,0 +1,6 @@
+# Trace weak latest-link ownership and map references only; no owning refs added.
+services:
+  android:
+    image: blustone-android:mesa262-flow-candidate
+  bridge:
+    image: blustone-android:mesa262-flow-candidate

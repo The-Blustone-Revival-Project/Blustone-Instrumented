@@ -1,0 +1,6 @@
+# Use only alongside ../compose.yaml. Candidate SDK comparison; same private volumes.
+services:
+  android:
+    image: blustone-android:nvenc-sdk36-candidate
+  bridge:
+    image: blustone-android:nvenc-sdk36-candidate

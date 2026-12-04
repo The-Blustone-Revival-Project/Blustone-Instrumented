@@ -1,0 +1,7 @@
+# Read-only host allocator counters; compile experiments/heap_probe.c first.
+services:
+  android:
+    environment:
+      LAB_MALLOC_STATS: "1"
+    volumes:
+      - ../local/android-lab/qualification/liblab_heap_probe.so:/lab/liblab_heap_probe.so:ro

@@ -1,0 +1,5 @@
+# Boot diagnosis only; preserve renderer, guest geometry and account volumes.
+services:
+  android:
+    environment:
+      EMULATOR_ADDITIONAL_ARGS: -no-snapshot -audio pa -grpc 8554 -grpc-use-token -no-boot-anim -gpu host -feature -Vulkan,AsyncComposeSupport -vsync-rate 120 -skin 720x1280 -memory 3072 -cores 6 -no-window -show-kernel

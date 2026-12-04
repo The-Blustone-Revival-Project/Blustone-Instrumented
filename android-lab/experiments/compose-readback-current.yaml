@@ -1,0 +1,11 @@
+# Rejected latency candidate, retained only to reproduce the2026-10-28 trial.
+# Prepared with patch_readback_current_frame.py; never replaces the SDK original.
+services:
+  android:
+    volumes:
+      - type: bind
+        source: ../local/android-lab/native-bridge/sdk36-readback-current-frame-candidate.so
+        target: /opt/android/emulator/lib64/libgfxstream_backend.so
+        read_only: true
+        bind:
+          create_host_path: false

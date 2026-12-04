@@ -1,0 +1,5 @@
+# App-startup isolation: leave Java telemetry alone; do not attach a debugger.
+services:
+  bridge:
+    environment:
+      LAB_USE_JDWP_QUIET: "0"

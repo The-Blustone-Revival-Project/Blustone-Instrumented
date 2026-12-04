@@ -1,0 +1,6 @@
+# Compare with windowed SDK36 + sync composition + gRPC; GLAsyncSwap is the one changed feature.
+# The API30 driver uses eglWaitClient/glFinish instead of allocating native swap fences.
+services:
+  android:
+    environment:
+      EMULATOR_ADDITIONAL_ARGS: -no-snapshot -audio pa -grpc 8554 -grpc-use-token -no-boot-anim -gpu host -feature -Vulkan,-AsyncComposeSupport,-GLAsyncSwap -vsync-rate 120 -skin 720x1280 -memory 3072 -cores 6

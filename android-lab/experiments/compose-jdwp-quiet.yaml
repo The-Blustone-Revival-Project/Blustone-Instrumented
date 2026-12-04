@@ -1,0 +1,5 @@
+# Restore established fast playback telemetry quieting for startup comparison.
+services:
+  bridge:
+    environment:
+      LAB_USE_JDWP_QUIET: "1"

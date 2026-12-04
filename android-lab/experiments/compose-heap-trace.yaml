@@ -1,0 +1,8 @@
+# Diagnostic only: sampled alloc/free stacks, no guest payload access.
+services:
+  android:
+    environment:
+      LAB_MALLOC_STATS: "1"
+      LAB_MALLOC_TRACE: "1"
+    volumes:
+      - ../local/android-lab/qualification/liblab_heap_probe_v3.so:/lab/liblab_heap_probe.so:ro

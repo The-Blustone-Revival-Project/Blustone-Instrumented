@@ -1,0 +1,5 @@
+# A/B diagnostic only. Default NVENC macro guards use captured raw pixels.
+services:
+  bridge:
+    environment:
+      LAB_RAW_PIXEL_CHECKPOINTS: "0"

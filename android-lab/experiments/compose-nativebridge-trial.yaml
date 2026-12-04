@@ -1,0 +1,15 @@
+# Separate copied-account volumes for the Android11 translator experiment.
+# The originals remain retained; create/verify the clones before using this file.
+volumes:
+  android-data:
+    external: true
+    name: blustone-nativebridge11-android-data
+  server-data:
+    external: true
+    name: blustone-nativebridge11-server-data
+  runtime-data:
+    external: true
+    name: blustone-nativebridge11-runtime-data
+  macro-data:
+    external: true
+    name: blustone-nativebridge11-macro-data

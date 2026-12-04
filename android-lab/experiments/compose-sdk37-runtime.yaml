@@ -1,0 +1,6 @@
+# Compare the already-retained SDK37 runtime; same guest, Mesa fix and private data.
+# Use last in the complete release/ASG profile. Remove this overlay for SDK36.
+services:
+  android:
+    environment:
+      LAB_EMULATOR_BINARY: /opt/android/emulator-37.2.12/emulator

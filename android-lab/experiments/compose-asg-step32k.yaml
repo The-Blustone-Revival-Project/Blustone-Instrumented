@@ -1,0 +1,6 @@
+# Single-variable ASG batching trial, after the complete isolated lab stack.
+# Keep the 1MiB write buffer and32KiB descriptor ring; change only the write step.
+services:
+  android:
+    environment:
+      LAB_ASG_WRITE_STEP_SIZE: "32768"

@@ -1,0 +1,5 @@
+# Remove the old leak-investigation submission cap; retain verified lifetime fixes.
+services:
+  android:
+    environment:
+      BLUSTONE_D3D12_BATCH_BO_LIMIT: "0"

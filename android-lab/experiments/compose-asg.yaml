@@ -1,0 +1,6 @@
+# Compare ASG against pipe with the same headless/full-resolution renderer.
+# Use last, after the complete release/headless profile; no new image or data.
+services:
+  android:
+    environment:
+      LAB_GL_TRANSPORT: asg

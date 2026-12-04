@@ -1,0 +1,8 @@
+# Metadata counters only, no framebuffer/account payload reads.
+services:
+  android:
+    image: blustone-android:mesa262-lifetime-candidate
+    environment:
+      BLUSTONE_D3D12_LIFETIME_STATS: "1"
+  bridge:
+    image: blustone-android:mesa262-lifetime-candidate

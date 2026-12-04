@@ -1,0 +1,8 @@
+# Remove emulator presentation window, retaining Xvfb + hardware GL and full geometry.
+# Keep asynchronous composition/native swap; turn profiling off for FPS comparison.
+services:
+  android:
+    environment:
+      EMULATOR_ADDITIONAL_ARGS: -no-snapshot -audio pa -grpc 8554 -grpc-use-token -no-boot-anim -gpu host -feature -Vulkan,AsyncComposeSupport -vsync-rate 120 -skin 720x1280 -memory 3072 -cores 6 -no-window
+      LAB_MALLOC_STATS: "0"
+      BLUSTONE_D3D12_LIFETIME_STATS: "0"

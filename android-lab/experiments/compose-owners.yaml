@@ -1,0 +1,6 @@
+# Weak metadata-only resource samples; lifetime diagnostic must also be enabled.
+services:
+  android:
+    image: blustone-android:mesa262-owner-candidate
+  bridge:
+    image: blustone-android:mesa262-owner-candidate

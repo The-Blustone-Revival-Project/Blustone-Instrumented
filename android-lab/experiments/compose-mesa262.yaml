@@ -1,0 +1,12 @@
+# Mesa26.2.3 with bounded retirement tracking; candidate, not a stable promotion.
+services:
+  android:
+    image: blustone-android:mesa262-candidate
+    environment:
+      LD_LIBRARY_PATH: /opt/mesa-fixed/lib:/usr/lib/wsl/lib
+      LIBGL_DRIVERS_PATH: /opt/mesa-fixed/lib/dri
+      __EGL_VENDOR_LIBRARY_FILENAMES: /opt/mesa-fixed/share/glvnd/egl_vendor.d/50_mesa.json
+  bridge:
+    image: blustone-android:mesa262-candidate
+    environment:
+      LAB_NVENC_PIXEL_FORMAT: native

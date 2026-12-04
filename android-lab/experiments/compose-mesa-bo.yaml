@@ -1,0 +1,10 @@
+# Candidate only; keep the existing SDK36/sync/no-JDWP comparison overlays.
+services:
+  android:
+    image: blustone-android:mesa-bo-candidate
+    environment:
+      LD_LIBRARY_PATH: /opt/mesa-fixed/lib:/usr/lib/wsl/lib
+      LIBGL_DRIVERS_PATH: /opt/mesa-fixed/lib/dri
+      __EGL_VENDOR_LIBRARY_FILENAMES: /opt/mesa-fixed/share/glvnd/egl_vendor.d/50_mesa.json
+  bridge:
+    image: blustone-android:mesa-bo-candidate

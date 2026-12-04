@@ -1,0 +1,8 @@
+# Count frontend queue ownership; restore baseline fast VAO path for diagnosis.
+services:
+  android:
+    image: blustone-android:mesa262-deferred-candidate
+    environment:
+      BLUSTONE_D3D12_VAO_FASTPATH: "1"
+  bridge:
+    image: blustone-android:mesa262-deferred-candidate

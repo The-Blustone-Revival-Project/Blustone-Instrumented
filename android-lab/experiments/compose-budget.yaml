@@ -1,0 +1,10 @@
+# Bound driver BOs retained by a command batch; preserve fast orphaning/threading.
+services:
+  android:
+    image: blustone-android:mesa262-budget-candidate
+    environment:
+      GALLIUM_THREAD: "1"
+      BLUSTONE_TC_BUFFER_ORPHAN: "1"
+      BLUSTONE_D3D12_BATCH_BO_LIMIT: "256"
+  bridge:
+    image: blustone-android:mesa262-budget-candidate
