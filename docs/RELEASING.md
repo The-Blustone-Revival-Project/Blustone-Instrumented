@@ -4,7 +4,7 @@ Tag/version: **2.8.0.1+N**, continuing the existing increment. Title: **2.8.0.1+
 
 All releases are published regular public releases. Never use draft/prerelease flags set to true. The highest published build is explicitly Latest; all older builds remain public historical releases. A regular release designation does not erase known defects: the broken +6 build retains its DO NOT INSTALL warning and can never become the recommended Latest.
 
-Current source/release line: **2.8.0.1+15**. VERSION tracks the instrumented build tag, separate from the game's native app version. A metadata-only title/status normalization does not create a new APK build number.
+Current source/release line: **2.8.0.1+16**. VERSION tracks the instrumented build tag, separate from the game's native app version. A metadata-only title/status normalization does not create a new APK build number.
 
 ## New build release
 
@@ -17,3 +17,5 @@ Current source/release line: **2.8.0.1+15**. VERSION tracks the instrumented bui
 The publisher verifies VERSION, title format, side-by-side package metadata, APK/checksum parity, clean/pushed source and immutable tag use. It has no prerelease/draft option. Do not use the old upload helper to create a release; it now only uploads to an already-published regular release.
 
 Existing release titles/statuses were normalized in October2026. Their exact previous metadata and unchanged asset fingerprints were retained privately during the audit; public history is indexed in releases/index.json.
+
+Build the +16 unsigned payload with Python 3.11 or newer and keystone-engine 0.9.2. Run `python tools/build-release-16.py PREVIOUS_RELEASE_APK UNSIGNED_APK`, then zipalign, sign with the preserved Instrumented identity, and verify the package and signer against +15.

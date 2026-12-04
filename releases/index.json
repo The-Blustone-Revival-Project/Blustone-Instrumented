@@ -266,5 +266,19 @@
         "url": "https://github.com/The-Blustone-Revival-Project/Blustone-Instrumented/releases/download/2.8.0.1%2B15/BLUSTONE-Instrumented.apk"
       }
     ]
+  },
+  {
+    "version": "2.8.0.1+16",
+    "title": "2.8.0.1+16: Fishing receipts, Search defeat motion and chest rewards",
+    "url": "https://github.com/The-Blustone-Revival-Project/Blustone-Instrumented/releases/tag/2.8.0.1%2B16",
+    "known_broken": false,
+    "assets": [
+      {
+        "name": "BLUSTONE-Instrumented.apk",
+        "bytes": 1094800188,
+        "digest": "sha256:7996406ac4e7d2d53e98f99b7881a0966c6e0f8b897b6fd1176e799e0f5a76ed",
+        "url": "https://github.com/The-Blustone-Revival-Project/Blustone-Instrumented/releases/download/2.8.0.1%2B16/BLUSTONE-Instrumented.apk"
+      }
+    ]
   }
 ]
